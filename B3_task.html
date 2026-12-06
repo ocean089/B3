@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3 工作坊抽任務卡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f3;color:#153238;font:16px/1.5 "Microsoft JhengHei",sans-serif}main{max-width:800px;margin:auto;padding:24px 16px 40px}h1,h2,p{margin:0 0 12px}section{background:#fff;border:1px solid #c4d8d6;border-radius:14px;padding:18px;margin:16px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid #dde8e6}thead{color:#235b56}button,select{font:inherit;border-radius:8px;padding:9px 12px;border:1px solid #23675f;background:#fff;color:#153238}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}#draw{width:100%;font-size:1.3rem;font-weight:bold;background:#165c51;color:white;margin:12px 0}.card{background:#15594f;color:#fff;padding:20px;border-radius:12px;margin:12px 0}.card h3{margin:0 0 10px;font-size:clamp(1.65rem,7vw,3rem)}.card p:last-child{margin-bottom:0}#history{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:0;list-style:none}#history li{background:#e7f1ef;border-radius:6px;padding:4px 8px}
+body{color:#382d38;background:repeating-linear-gradient(0deg,#76604906 0 1px,transparent 1px 5px),#fff8e9}
+h1{color:#57406a;text-decoration:underline;text-decoration-color:#f3bc70;text-decoration-thickness:.22em;text-underline-offset:.16em;text-decoration-skip-ink:none;margin-bottom:18px}
+h2{color:#57406a}
+section{background:#fffdf7;border:2px solid #bba5c5;border-radius:18px 12px 20px 12px;box-shadow:4px 4px 0 #dbc9e3}
+main>section:nth-of-type(2){border-color:#a1bca6;box-shadow:4px 4px 0 #d4e4cd}
+th,td{border-bottom:1px dashed #cdbdd1}
+thead{background:#eee2f4;color:#5b3b66}
+tbody th{color:#63466e}
+tbody tr:nth-child(even){background:#fcf4e7}
+button,select{border:2px solid #947e9d;color:#4c3857}
+button:focus-visible,select:focus-visible{outline:3px solid #895fa6;outline-offset:3px}
+#draw{background:#ffdc91;color:#49311f;border:2px solid #a67348;box-shadow:3px 3px 0 #d8a96e;border-radius:12px 9px 13px 8px}
+#draw:enabled:hover{background:#ffe5ac}
+#draw:active:enabled{box-shadow:1px 1px 0 #d8a96e}
+.card{--wash:#eee2f4;--edge:#90699d;position:relative;color:#382d38;border:2px solid var(--edge);border-radius:15px 10px 18px 11px;box-shadow:3px 4px 0 var(--edge);background:repeating-linear-gradient(118deg,transparent 0 4px,#6751480e 4px 5px,transparent 5px 9px),var(--wash)}
+.card[data-role="A"]{--wash:#ffe0db;--edge:#aa6965}
+.card[data-role="B"]{--wash:#ffedc1;--edge:#9f7742}
+.card[data-role="C"]{--wash:#dcefd9;--edge:#688867}
+.card[data-role="D"]{--wash:#deeffb;--edge:#6086a1}
+.card h3{color:#452d4d}
+.card p:last-child{border-top:1px dashed var(--edge);padding-top:10px}
+#history li{background:#eee2f4;color:#4c3857;border:1px solid #cdb5d7}
+.pencil{display:inline-block;width:48px;height:10px;margin-left:10px;border:1px solid #a76d54;border-radius:3px;transform:rotate(-15deg);background:linear-gradient(90deg,#e4a0aa 0 18%,#f4f0eb 18% 29%,#f5bf70 29%);vertical-align:middle;position:relative}
+.pencil::after{content:"";position:absolute;left:100%;top:-1px;width:12px;height:10px;clip-path:polygon(0 0,100% 50%,0 100%);background:linear-gradient(90deg,#c49267 0 72%,#644651 72%)}
+</style>
+</head>
+<body>
+<main>
+<h1>B3 工作坊抽任務卡<span class="pencil" aria-hidden="true"></span></h1>
+<p>每組 5 人，用同一台裝置輪流抽卡。記下代號，兩個模組都用同一張卡。</p>
+<section>
+<h2>完整分工表</h2><p>兩個模組都沿用同一張卡。討論內容由全組一起完成。每人依卡片上的棒次自行上台一次。</p>
+<table>
+<thead><tr><th scope="col">代號</th><th scope="col">角色</th><th scope="col">工作</th><th scope="col">上台</th></tr></thead>
+<tbody id="roles"></tbody>
+</table>
+</section>
+<section>
+<h2>選組別，輪流抽卡</h2>
+<label for="group">組別</label>
+<select id="group"></select>
+<label class="sound-control"><input id="draw-sound" type="checkbox" checked> 抽卡音效</label>
+<button id="draw" type="button">抽一張任務卡</button>
+<p id="status" role="status"></p>
+<div id="result" aria-live="polite"></div>
+<p>抽卡順序</p>
+<ol id="history"></ol>
+<button id="reset" type="button">重抽本組</button>
+</section>
+
+<noscript>請在允許 JavaScript 的瀏覽器中開啟此檔案，即可抽卡。</noscript>
+</main>
+<script>
+const roles = {
+  "A": {
+    "name": "組長",
+    "task": "主持討論，確認全組共識。",
+    "module": "模組二",
+    "leg": "第 2 棒"
+  },
+  "B": {
+    "name": "記錄員",
+    "task": "記下全組的討論與結論。",
+    "module": "模組二",
+    "leg": "第 1 棒"
+  },
+  "C": {
+    "name": "計時員",
+    "task": "提醒討論、試做和發表的時間。",
+    "module": "模組三",
+    "leg": "第 1 棒"
+  },
+  "D": {
+    "name": "提問員",
+    "task": "討論卡住時，提一個問題讓大家接著想。",
+    "module": "模組三",
+    "leg": "第 2 棒"
+  },
+  "E": {
+    "name": "成果確認員",
+    "task": "帶全組確認成果是否完整，再提交。",
+    "module": "模組三",
+    "leg": "第 3 棒"
+  }
+};
+const group = document.querySelector('#group');
+const draw = document.querySelector('#draw');
+const reset = document.querySelector('#reset');
+const result = document.querySelector('#result');
+const history = document.querySelector('#history');
+const status = document.querySelector('#status');
+const storageKey = 'b3-standalone-draw-v1';
+let draws = {};
+try { draws = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+for (let number = 1; number <= 8; number++) {
+  group.add(new Option('第 ' + number + ' 組', String(number)));
+}
+document.querySelector('#roles').innerHTML = Object.entries(roles).map(([code, role]) =>
+  '<tr><th scope="row">' + code + '</th><td>' + role.name + '</td><td>' + role.task + '</td><td>' + role.module + '｜' + role.leg + '</td></tr>'
+).join('');
+
+function render() {
+  const assigned = draws[group.value] || [];
+  draw.disabled = assigned.length === 5;
+  reset.disabled = assigned.length === 0;
+  status.textContent = '第 ' + group.value + ' 組｜已抽 ' + assigned.length + ' 張，剩 ' + (5 - assigned.length) + ' 張。';
+  history.replaceChildren();
+  assigned.forEach((code, index) => {
+    const item = document.createElement('li');
+    item.textContent = '第 ' + (index + 1) + ' 位 · ' + code;
+    history.append(item);
+  });
+  result.replaceChildren();
+  if (assigned.length === 0) return;
+  const code = assigned[assigned.length - 1];
+  const role = roles[code];
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.dataset.role = code;
+  card.innerHTML = '<p>第 ' + group.value + ' 組 · 第 ' + assigned.length + ' 位抽到</p><h3>' +
+    code + '｜' + role.name + '</h3><p>' + role.task + '</p><p><strong>上台｜第 ' +
+    group.value + ' 組・' + role.module + '・' + role.leg + '</strong></p>';
+  result.append(card);
+}
+
+function saveAndRender() {
+  try { localStorage.setItem(storageKey, JSON.stringify(draws)); } catch {}
+  render();
+}
+
+
+let audioContext;
+function playDrawSound() {
+  if (!document.getElementById('draw-sound').checked) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    audioContext ||= new Audio();
+    audioContext.resume().then(() => {
+      const start = audioContext.currentTime;
+      [523.25, 659.25, 783.99].forEach((frequency, index) => {
+        const time = start + index * 0.075;
+        const tone = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        tone.type = 'sine';
+        tone.frequency.value = frequency;
+        volume.gain.setValueAtTime(0, time);
+        volume.gain.linearRampToValueAtTime(0.065, time + 0.018);
+        volume.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        tone.connect(volume).connect(audioContext.destination);
+        tone.start(time);
+        tone.stop(time + 0.17);
+      });
+    }).catch(() => {});
+  } catch {}
+}
+
+draw.addEventListener('click', () => {
+  const assigned = draws[group.value] || [];
+  const remaining = Object.keys(roles).filter(code => !assigned.includes(code));
+  if (!remaining.length) return;
+  playDrawSound();
+  draws[group.value] = [...assigned, remaining[Math.floor(Math.random() * remaining.length)]];
+  saveAndRender();
+});
+group.addEventListener('change', render);
+reset.addEventListener('click', () => {
+  if (!confirm('清空第 ' + group.value + ' 組的抽卡紀錄？')) return;
+  delete draws[group.value];
+  saveAndRender();
+});
+render();
+</script>
+</body>
+</html>
