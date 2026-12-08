@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3 工作坊｜模組二與三小組分工表</title>
+<style>
+body{font:16px/1.65 "Microsoft JhengHei",sans-serif;color:#172c36;background:#eef4f5;margin:0;padding:24px}
+main{max-width:960px;margin:auto;background:white;padding:clamp(16px,4vw,42px);border-radius:12px}
+h1,h2{line-height:1.25;color:#135266} p{margin:.55em 0} h2{margin:1.25em 0 .45em}
+table{width:100%;border-collapse:collapse;margin:.65em 0} th,td{padding:8px 10px;border:1px solid #b8cdd3;text-align:left;vertical-align:top}
+th{background:#e1eff1} td:first-child{min-width:5em} .note{border-left:4px solid #287c8b;padding:6px 12px;background:#f0f7f8}
+.cards{display:grid;gap:12px} .card{border:1px solid #b8cdd3;border-radius:8px;padding:12px 16px;break-inside:avoid} .card h3{margin:0;color:#135266} 
+button,select{font:inherit;padding:6px 12px;margin:4px;border:1px solid #287c8b;border-radius:6px;background:white;color:#135266} button:enabled{cursor:pointer} button:disabled{opacity:.55} #draw-result{margin:.75em 0} @media print{.draw-controls{display:none}}
+@media print{body{padding:0;background:white;font-size:10pt} main{padding:0;max-width:none} tr{break-inside:avoid} h2{break-after:avoid} .brief{break-before:page}}
+</style>
+<main><a href="index.html" style="display:inline-block;padding:8px;color:#225a52;background:white;border-radius:6px">← 回課程流程表</a>
+<h1>B3 工作坊｜模組二與三小組分工表</h1>
+<p><strong>40 位學員，8 組，每組 5 人。</strong>兩個模組沿用同一組。開始前，每桌先填組號、任教學段，以及 A–E 五位組員姓名。</p>
+<p>第＿＿組　任教學段＿＿＿＿　A＿＿＿＿　B＿＿＿＿　C＿＿＿＿　D＿＿＿＿　E＿＿＿＿</p>
+<p class="note"><strong>每人上台一次：</strong>模組二抽三對，由 B、A 接力。模組三前四輪由各組 C、D、E 發言，第五輪由模組二未上台的 A、B 發言。兩個模組都在討論後逐輪抽出一對，當場決定主報與補充。</p>
+
+<h2>現場抽卡</h2>
+<p>每組指定一台裝置抽卡。先選本組組號，再讓五位學員依序按「抽一張」。抽到的人先記下卡號，再把裝置交給下一位。同組的 A–E 各出現一次，抽到的角色沿用兩個模組。</p>
+<div class="draw-controls">
+<label for="group">組別</label>
+<select id="group"><option value="1">第 1 組</option><option value="2">第 2 組</option><option value="3">第 3 組</option><option value="4">第 4 組</option><option value="5">第 5 組</option><option value="6">第 6 組</option><option value="7">第 7 組</option><option value="8">第 8 組</option></select>
+<label class="sound-control"><input id="draw-sound" type="checkbox" checked> 抽卡音效</label>
+<button id="draw" type="button">抽一張</button>
+<button id="reset" type="button">重開本組牌堆</button>
+<p id="draw-status" role="status"></p>
+<ol id="draw-history"></ol>
+<div id="draw-result" aria-live="polite"></div>
+</div>
+
+<h2>每桌的五張分工卡</h2><p><strong>今天下午，我們是同一隊。</strong> 一起想、一起試、一起把成果做完整。兩個模組都沿用同一張卡，每人依棒次上台一次，分享全組的成果。</p><div class="cards">
+<article class="card"><h3>A｜帶路隊長</h3><p>主持討論，確認全組共識。</p><p><strong>上台｜<span class="team-label">本組</span>・模組二・第 2 棒</strong></p></article>
+<article class="card"><h3>B｜共識捕手</h3><p>記下全組的討論與結論。</p><p><strong>上台｜<span class="team-label">本組</span>・模組二・第 1 棒</strong></p></article>
+<article class="card"><h3>C｜時間精靈</h3><p>提醒討論、試做和發表的時間。</p><p><strong>上台｜<span class="team-label">本組</span>・模組三・第 1 棒</strong></p></article>
+<article class="card"><h3>D｜好奇雷達</h3><p>討論卡住時，提一個問題讓大家接著想。</p><p><strong>上台｜<span class="team-label">本組</span>・模組三・第 2 棒</strong></p></article>
+<article class="card"><h3>E｜成果拼圖手</h3><p>帶全組確認成果是否完整，再提交。</p><p><strong>上台｜<span class="team-label">本組</span>・模組三・第 3 棒</strong></p></article>
+</div>
+<p class="note"><strong>以「查證可疑貼文」為例。</strong>全組先讀 STEP，五人各提一個可能遇到的情境，再一起選定一則貼文。全組輪流查來源、時間、證據和觀點，分享觀察後共同修正學生任務。全組確認：學生能指出哪兩項證據支持判斷，教師才看得出他會查證。</p>
+
+<section>
+<h2>講師控時｜40 人發表</h2>
+<p><strong>模組二 14:35–14:40</strong>　講師簡介負責任使用原則，各組同步定出一條班級規範。<strong>14:40–14:55</strong>　抽三對上台，由 B、A 接力。每輪主報 3 分鐘、補充 1 分鐘，另留 3 分鐘抽籤、換組與統整。其他組等待時可補寫完整規範。</p>
+<p><strong>模組三 15:45–16:15</strong>　前四輪每對各一次，由 C、D、E 接力。第五輪由模組二未上台那一對的 A、B 互換主報組與補充組，說明教案如何落實 AI 使用規範。每輪主報 4 分鐘、補充 1 分鐘，另留 5 分鐘。請下一組提前到台側，組內三人一起上台。</p>
+</section>
+
+<section class="brief">
+<h2>講師派題表｜模組二</h2>
+<table>
+<thead><tr><th scope="col">組別</th><th scope="col">風險主題</th><th scope="col">可採用的學生任務</th></tr></thead>
+<tbody>
+<tr><td>第 1 組</td><td>錯假訊息</td><td>用 STEP 查證一則可疑貼文。</td></tr>
+<tr><td>第 2 組</td><td>認知卸載</td><td>先自己讀文章，再向 AI 要提示，最後用自己的話重述。</td></tr>
+<tr><td>第 3 組</td><td>AI 幻覺與偏見</td><td>找出 AI 回答中一項可疑說法，以可信來源比對並修正。</td></tr>
+<tr><td>第 4 組</td><td>資訊同溫層</td><td>比較兩種觀點的資料，說明各自省略了哪些資訊。</td></tr>
+<tr><td>第 5 組</td><td>隱私與資訊安全</td><td>找出提示語中的識別資訊，改寫為可供練習的版本。</td></tr>
+<tr><td>第 6 組</td><td>教育工具化</td><td>用草稿與修訂說明呈現探究過程。</td></tr>
+<tr><td>第 7 組</td><td>情感依附錯位</td><td>辨別何時應找可信任的人協助，並練習說出求助需求。</td></tr>
+<tr><td>第 8 組</td><td>認知卸載</td><td>設計專題報告的口頭追問，確認學生能解釋自己的做法。</td></tr>
+</tbody></table>
+<p>第 2 組與第 8 組各自發表閱讀理解與專題報告的做法。</p>
+</section>
+</main>
+<script>
+const group = document.querySelector('#group');
+const draw = document.querySelector('#draw');
+const reset = document.querySelector('#reset');
+const status = document.querySelector('#draw-status');
+const historyList = document.querySelector('#draw-history');
+const result = document.querySelector('#draw-result');
+const cards = Array.from(document.querySelectorAll('.card'));
+const roles = ['A', 'B', 'C', 'D', 'E'];
+const storageKey = 'b3-workshop-role-draw-v1';
+let groups = {};
+try {
+  groups = JSON.parse(localStorage.getItem(storageKey)) || {};
+} catch {}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(groups));
+  } catch {}
+}
+
+function render(showLastCard) {
+  const drawn = groups[group.value] || [];
+  status.textContent = '第 ' + group.value + ' 組已抽 ' + drawn.length + ' 張，剩餘 ' + (roles.length - drawn.length) + ' 張。';
+  draw.disabled = drawn.length === roles.length;
+  reset.disabled = drawn.length === 0;
+  historyList.replaceChildren();
+  for (const role of drawn) {
+    const entry = document.createElement('li');
+    entry.textContent = cards[roles.indexOf(role)].querySelector('h3').textContent;
+    historyList.append(entry);
+  }
+  result.replaceChildren();
+  if (showLastCard && drawn.length) {
+    const card = cards[roles.indexOf(drawn.at(-1))].cloneNode(true);
+    card.querySelector('.team-label').textContent = '第 ' + group.value + ' 組';
+    result.append(card);
+  }
+}
+
+
+let audioContext;
+function playDrawSound() {
+  if (!document.getElementById('draw-sound').checked) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try {
+    audioContext ||= new Audio();
+    audioContext.resume().then(() => {
+      const start = audioContext.currentTime;
+      [523.25, 659.25, 783.99].forEach((frequency, index) => {
+        const time = start + index * 0.075;
+        const tone = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        tone.type = 'sine';
+        tone.frequency.value = frequency;
+        volume.gain.setValueAtTime(0, time);
+        volume.gain.linearRampToValueAtTime(0.065, time + 0.018);
+        volume.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        tone.connect(volume).connect(audioContext.destination);
+        tone.start(time);
+        tone.stop(time + 0.17);
+      });
+    }).catch(() => {});
+  } catch {}
+}
+
+draw.addEventListener('click', () => {
+  const drawn = groups[group.value] || [];
+  const remaining = roles.filter(role => !drawn.includes(role));
+  if (remaining.length === 0) return;
+  playDrawSound();
+  const index = Math.floor(Math.random() * remaining.length);
+  groups[group.value] = [...drawn, remaining[index]];
+  save();
+  render(true);
+});
+group.addEventListener('change', () => render(false));
+reset.addEventListener('click', () => {
+  if (!confirm('要清空第 ' + group.value + ' 組的抽卡紀錄，讓全組重新抽卡嗎？')) return;
+  delete groups[group.value];
+  save();
+  render(false);
+});
+render(false);
+</script>
+</html>
