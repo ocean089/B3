@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3 工作坊｜配對報告抽籤機</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#2c3434;font:18px/1.55 "Microsoft JhengHei",system-ui,sans-serif}main{max-width:960px;margin:auto;padding:22px 16px 50px}h1{margin:0;color:#244944;font-size:clamp(1.65rem,4vw,2.5rem)}nav,.actions,.teams{display:flex;gap:12px;flex-wrap:wrap}nav{margin:18px 0}button{font:inherit;font-weight:650;border:1px solid #78908b;border-radius:10px;background:white;color:#284b47;padding:9px 18px;min-height:46px;cursor:pointer}button:focus-visible{outline:3px solid #8b558f;outline-offset:3px}button[aria-pressed=true],.primary{background:#285d55;color:white}section,details{background:#fffefa;border:1px solid #b7c9be;border-radius:16px;padding:clamp(14px,3vw,28px);margin:14px 0}h2,p{margin:0 0 10px}h2{font-size:1.3rem}.teams>div{flex:1 1 220px;background:#e1efe8;border-radius:10px;padding:12px 18px}.teams>div+div{background:#f3e7f4}.teams strong{display:block;font-size:clamp(2rem,6vw,3.5rem)}#timer{font-size:clamp(2.6rem,8vw,5rem);font-variant-numeric:tabular-nums;font-weight:750;line-height:1.3}#timer.expired{color:#a03526}#prompt{margin-top:18px}summary{cursor:pointer;font-weight:bold}ol{padding-inline-start:1.6em;margin-bottom:0}.minor{font-size:.9rem;margin-top:15px}button:disabled{opacity:.55;cursor:default}[hidden]{display:none!important}
+</style>
+<main>
+<h1>B3 工作坊｜配對報告抽籤機</h1>
+<nav aria-label="選擇模組"><button id="m2">模組二｜數位識讀</button><button id="m3">模組三｜教案分析</button></nav>
+<section>
+<h2 id="heading"></h2>
+<p id="instructions"></p>
+<div class="teams" id="teams" hidden>
+<div>主報<strong id="lead"></strong></div><div>補充<strong id="reply"></strong></div>
+</div>
+<p id="prompt" aria-live="polite"></p>
+<div id="timer" hidden></div>
+<div class="actions"><button class="primary" id="advance"></button><button id="pause" hidden></button></div>
+</section>
+<details open><summary>討論配對與發言分工</summary>
+<p>第 1、2 組一對，第 3、4 組一對，第 5、6 組一對，第 7、8 組一對。同一對討論同題，兩組先各自準備。每對首次上台時抽主報與補充，再次上台就交換角色。</p>
+<p id="roles"></p></details>
+<details><summary>本模組抽籤紀錄</summary><ol id="history"></ol><button class="minor" id="reset">重設本模組</button></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pairs = [[1,2],[3,4],[5,6],[7,8]];
+const settings = {
+  2: {name:'模組二', roundCount:3, duration:[180,60], roles:'每組由 A、B 發言。主報時，B 說明學生任務，A 說明規範與理由。補充時，一人說差異，一人說理由。', prompts:['學生會遇到什麼風險？你們請學生做什麼？','我們也想到＿＿；我們多做的一步是＿＿，因為＿＿。']},
+  3: {name:'模組三', roundCount:5, duration:[240,60], roles:'前四輪由 C、D、E 發言。第五輪請模組二未上台那一對的 A、B 說明規範如何用在教案。主報時依序說明試跑發現、教案改法、學習證據。補充時依序說明觀察、不同改法、驗證方式。', prompts:['你們改了教案的哪一步？為什麼？','我們會改成＿＿，並觀察學生能不能＿＿，來確認改法有效。']}
+};
+const key = 'b3-paired-reports-3-5-v2';
+const fresh = () => ({rounds:[],stage:'draw',deadline:0,left:0});
+let state = {module:2, sessions:{2:fresh(),3:fresh()}};
+try {
+  const stored = JSON.parse(localStorage.getItem(key));
+  if (stored && settings[stored.module] && Array.isArray(stored.sessions?.[2]?.rounds) && Array.isArray(stored.sessions?.[3]?.rounds)) state = stored;
+} catch {}
+const session = () => state.sessions[state.module];
+const config = () => settings[state.module];
+function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+function remaining(s){return s.deadline ? Math.max(0,Math.ceil((s.deadline-Date.now())/1000)) : s.left;}
+function clock(){
+  const s=session();
+  if (!['lead','reply'].includes(s.stage)) return;
+  const t=remaining(s);
+  $('timer').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  $('timer').classList.toggle('expired',t===0);
+  $('timer').setAttribute('aria-label','剩餘 '+t+' 秒');
+  $('pause').disabled=t===0;
+}
+function render(){
+  const s=session(), c=config(), round=s.rounds.at(-1);
+  const active=['ready','lead','reply'].includes(s.stage), timed=['lead','reply'].includes(s.stage);
+  $('m2').setAttribute('aria-pressed',state.module===2);
+  $('m3').setAttribute('aria-pressed',state.module===3);
+  $('heading').textContent=c.name+'｜'+(s.stage==='done'?c.roundCount+' 輪已完成':active?'第 '+s.rounds.length+' 輪／共 '+c.roundCount+' 輪':'準備抽第 '+(s.rounds.length+1)+' 輪');
+  $('instructions').textContent='每輪主報 '+(c.duration[0]/60)+' 分鐘，補充 '+(c.duration[1]/60)+' 分鐘。';
+  $('teams').hidden=!active;
+  if(active){$('lead').textContent='第 '+round.lead+' 組';$('reply').textContent='第 '+round.reply+' 組';}
+  const extra=state.module===3 && s.rounds.length===5;
+  const prompts={draw:s.rounds.length?'請講師抽出下一對。':'各組完成討論後，再揭曉第一對。',ready:extra?'本輪由兩組的 A、B 發言，主報與補充互換。':'請兩組就位，由主報組先發言。',lead:'主報｜'+(extra?'選教案中的一步，說明班級 AI 規範如何落實。':c.prompts[0]),reply:'補充｜'+(extra?'提出另一個做法，說明如何查證或揭露 AI 的使用。':c.prompts[1])+' 若做法相同，請說明你們會看哪項學習證據。',done:'本場發表結束，請講師統整。'};
+  $('prompt').textContent=prompts[s.stage];
+  $('timer').hidden=!timed;
+  $('pause').hidden=!timed;
+  $('pause').textContent=s.deadline?'暫停計時':'繼續計時';
+  $('advance').hidden=s.stage==='done';
+  $('advance').textContent=({draw:'抽出本輪',ready:'開始主報',lead:'開始補充',reply:s.rounds.length===config().roundCount?'完成本模組':'結束本輪'})[s.stage] || '';
+  $('roles').textContent=c.roles;
+  $('history').replaceChildren(...s.rounds.map(r=>{const li=document.createElement('li');li.textContent='第 '+r.lead+' 組主報，第 '+r.reply+' 組補充';return li;}));
+  clock();
+}
+function advance(){
+  const s=session();
+  if(s.stage==='draw'){
+    const all=pairs.map((_,i)=>i);
+    let pool=all.filter(i=>!s.rounds.some(r=>r.pair===i));
+    if(state.module===3){
+      if(s.rounds.length===0){
+        const waiting=all.filter(i=>!state.sessions[2].rounds.some(r=>r.pair===i));
+        const candidates=waiting.length ? waiting : all;
+        s.extraPair=candidates[Math.floor(Math.random()*candidates.length)];
+      }
+      // Let the extra pair present before round four so their turns are separated.
+      if(s.rounds.length===2 && pool.includes(s.extraPair)) pool=[s.extraPair];
+      if(s.rounds.length===4) pool=[s.extraPair];
+    }
+    if(!pool.length)return;
+    const pair=pool[Math.floor(Math.random()*pool.length)];
+    const otherSession=state.sessions[state.module===2 ? 3 : 2];
+    const previous=s.rounds.find(r=>r.pair===pair) || otherSession.rounds.find(r=>r.pair===pair);
+    const first=previous ? pairs[pair].indexOf(previous.reply) : Math.floor(Math.random()*2);
+    s.rounds.push({pair,lead:pairs[pair][first],reply:pairs[pair][1-first]});
+    s.stage='ready';
+  }else if(s.stage==='ready'||s.stage==='lead'){
+    const lead=s.stage==='ready';
+    s.stage=lead?'lead':'reply';
+    s.left=config().duration[lead?0:1];
+    s.deadline=Date.now()+s.left*1000;
+  }else if(s.stage==='reply'){
+    s.stage=s.rounds.length===config().roundCount?'done':'draw';
+    s.left=0;s.deadline=0;
+  }
+  save();render();
+}
+function selectModule(n){
+  if(state.module===n)return;
+  const s=session();
+  if(s.deadline){s.left=remaining(s);s.deadline=0;}
+  state.module=n;save();render();
+}
+$('advance').onclick=advance;
+$('pause').onclick=()=>{
+  const s=session();
+  if(s.deadline){s.left=remaining(s);s.deadline=0;}else{s.deadline=Date.now()+s.left*1000;}
+  save();render();
+};
+$('m2').onclick=()=>selectModule(2);
+$('m3').onclick=()=>selectModule(3);
+$('reset').onclick=()=>{
+  if(confirm('清除'+config().name+'的抽籤紀錄並重新開始？')){state.sessions[state.module]=fresh();save();render();}
+};
+render();setInterval(clock,250);
+</script></html>
